@@ -1,6 +1,6 @@
 # Raspberry Pi DMX bridge
 
-This project contains a Raspberry Pi receiver and a Windows console sender. The sender provides a small live channel control prompt; the receiver accepts Art-Net or sACN (E1.31) and continuously sends the latest 512-channel frame to a USB serial adapter.
+This project contains a Raspberry Pi receiver, a Windows console sender, a Windows graphical sender, and a Python client for changing channels in a running Windows sender. Both desktop apps can output Art-Net or sACN (E1.31); the receiver continuously sends the latest 512-channel frame to a USB serial adapter.
 
 ## Important adapter limitation
 
@@ -30,9 +30,9 @@ python3 dmx_bridge.py --port /dev/ttyUSB0 --protocol sacn --sacn-universe 1
 
 Allow inbound UDP 6454 for Art-Net or UDP 5568 for sACN on the Pi's network. sACN uses universe multicast; the sender and Pi should be on a network that permits multicast.
 
-## Windows sender
+## Windows console sender
 
-Install the .NET 8 SDK on Windows. From the repository directory, run:
+The console sender is in the `sender` folder. Install the .NET 8 SDK on Windows and run:
 
 ```text
 dotnet run --project sender\DmxSender.csproj -- --protocol artnet --target 192.168.1.50 --universe 0
@@ -44,13 +44,37 @@ For sACN multicast universe 1:
 dotnet run --project sender\DmxSender.csproj -- --protocol sacn --universe 1
 ```
 
-The prompt accepts `set <channel 1-512> <value 0-255>`, `fill <value>`, `clear`, `show`, and `quit`. It sends frames at 30 frames per second. Publish a Windows executable with:
+The prompt accepts `set <channel 1-512> <value 0-255>`, `fill <value>`, `clear`, `show`, and `quit`. It sends frames at 30 frames per second. Build a self-contained executable with:
 
 ```text
-dotnet publish sender\DmxSender.csproj -c Release -r win-x64 --self-contained true
+dotnet publish sender\DmxSender.csproj -c Release -r win-x64 --self-contained true -o build\console
 ```
 
-The published executable is under `sender\bin\Release\net8.0\win-x64\publish\DmxSender.exe`.
+The executable will be `build\console\DmxSender.exe`.
+
+## Windows graphical sender
+
+The GUI is in the separate `sender_gui` folder. It provides protocol, target IP, universe, start/stop controls, and a scrollable control for all 512 channels.
+
+```text
+dotnet run --project sender_gui\DmxSender.Gui.csproj
+dotnet publish sender_gui\DmxSender.Gui.csproj -c Release -r win-x64 --self-contained true -o build\gui
+```
+
+The graphical executable will be `build\gui\DmxSender.Gui.exe`. For Art-Net, enter the Pi's IPv4 address. For sACN multicast, leave the target address blank and select the intended universe.
+
+## Change channels from Python
+
+Either Windows sender app exposes a localhost-only control socket on port 47652 while it is running. The Python client is in `python_client\dmx_control.py` and uses only the Python standard library:
+
+```python
+from dmx_control import set_channel, set_channels
+
+set_channel(1, 255)             # channel 1 to full
+set_channels({2: 128, 3: 64})  # update several channels
+```
+
+Add `python_client` to your Python import path or run your script from that folder. The chosen sender app must be running; its own protocol/network settings determine where the updated DMX data is sent. The console and GUI apps use the same local port, so run one sender app at a time.
 
 ## Tests
 
