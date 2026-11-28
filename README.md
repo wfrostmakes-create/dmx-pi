@@ -36,7 +36,17 @@ sudo usermod -aG dialout $USER
 
 ### Run the receiver on a Windows PC
 
-A Windows-specific launcher is in `windows_receiver`. Install its Python requirement with `py -3 -m pip install -r windows_receiver\requirements.txt`, then run `windows_receiver\run_web_setup.bat`. Open `http://127.0.0.1:8080` on that PC, or use its IPv4 address from another device on the trusted LAN. The web page lists detected COM ports. See [windows_receiver/README.md](./windows_receiver/README.md) for details.
+A Windows-specific launcher is in `windows_receiver`. Run these commands in Command Prompt (not at Python's `>>>` prompt):
+
+```text
+cd /d C:\dmx-pi
+py -3 -m pip install -r windows_receiver\requirements.txt
+windows_receiver\run_web_setup.bat
+```
+
+If the repository is in a different location, change `C:\dmx-pi` to that folder. Open `http://127.0.0.1:8080` on the PC, or use its IPv4 address from another device on the trusted LAN. The page lists detected COM ports. See [windows_receiver/README.md](./windows_receiver/README.md) for details.
+
+In PowerShell, use `Set-Location C:\dmx-pi` instead of the `cd /d` line.
 
 ### Start the receiver from the command line
 

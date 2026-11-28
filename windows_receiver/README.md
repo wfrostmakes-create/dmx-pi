@@ -4,19 +4,22 @@ This folder starts the Python DMX receiver and its browser-based setup page on W
 
 ## Install and run
 
-Open Command Prompt in the repository folder and install the dependency:
+Run these commands in **Command Prompt**, not at Python's `>>>` prompt. For this checkout, open Command Prompt and change to the repository folder first:
 
 ```text
+cd /d C:\dmx-pi
 py -3 -m pip install -r windows_receiver\requirements.txt
 ```
 
-Start the setup page:
+If the repository is in a different folder, replace `C:\dmx-pi` with its location. After the install finishes, start the setup page:
 
 ```text
 windows_receiver\run_web_setup.bat
 ```
 
-Or run it directly:
+In PowerShell, use `Set-Location C:\dmx-pi` instead of the `cd /d` line.
+
+You can also run the setup page directly:
 
 ```text
 py -3 windows_receiver\web_setup.py
