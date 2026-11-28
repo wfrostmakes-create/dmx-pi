@@ -15,6 +15,27 @@ cd pi_receiver
 python3 -m pip install -r requirements.txt
 ```
 
+### Configure the receiver from a web page
+
+Start the setup page on the Pi:
+
+```text
+cd pi_receiver
+python3 web_setup.py
+```
+
+Find the Pi's address with `hostname -I`, then open `http://<Pi-IP>:8080` from a browser on the same trusted network. The page lets you select a USB serial device, choose Art-Net, sACN, or both, set universes and frame rate, and start or stop the receiver. Settings are saved under `~/.config/dmx-pi/web-config.json`.
+
+The setup page has no password and can control the DMX output. Use it only on a trusted private network; do not forward port 8080 from your router or expose it to the internet. It binds to all network interfaces by default.
+
+The Linux user running the receiver needs permission to access the serial adapter. On Raspberry Pi OS, add that user to the `dialout` group if needed, then log out and back in:
+
+```text
+sudo usermod -aG dialout $USER
+```
+
+### Start the receiver from the command line
+
 Find the adapter's serial device (often `/dev/ttyUSB0` or `/dev/ttyACM0`) and start the bridge:
 
 ```text
