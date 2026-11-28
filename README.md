@@ -34,6 +34,10 @@ The Linux user running the receiver needs permission to access the serial adapte
 sudo usermod -aG dialout $USER
 ```
 
+### Run the receiver on a Windows PC
+
+A Windows-specific launcher is in `windows_receiver`. Install its Python requirement with `py -3 -m pip install -r windows_receiver\requirements.txt`, then run `windows_receiver\run_web_setup.bat`. Open `http://127.0.0.1:8080` on that PC, or use its IPv4 address from another device on the trusted LAN. The web page lists detected COM ports. See [windows_receiver/README.md](./windows_receiver/README.md) for details.
+
 ### Start the receiver from the command line
 
 Find the adapter's serial device (often `/dev/ttyUSB0` or `/dev/ttyACM0`) and start the bridge:

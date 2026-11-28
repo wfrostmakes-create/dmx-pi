@@ -6,6 +6,7 @@ import logging
 import os
 import posixpath
 from pathlib import Path
+import re
 import subprocess
 import sys
 import threading
@@ -13,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 DEFAULT_CONFIG = {
-    "port": "/dev/ttyUSB0",
+    "port": "COM3" if os.name == "nt" else "/dev/ttyUSB0",
     "protocol": "both",
     "artnet_universe": 0,
     "sacn_universe": 1,
@@ -146,7 +147,12 @@ PAGE = """<!doctype html>
 def normalize_config(values):
     config = {**DEFAULT_CONFIG, **values}
     port = config["port"]
-    if not isinstance(port, str) or not port.startswith("/dev/") or posixpath.normpath(port) != port:
+    if not isinstance(port, str):
+        raise ValueError("USB serial device must be a COM port or a path under /dev.")
+    if os.name == "nt":
+        if re.fullmatch(r"COM[1-9][0-9]*", port, re.IGNORECASE) is None:
+            raise ValueError("USB serial device must be a Windows COM port, such as COM3.")
+    elif not port.startswith("/dev/") or posixpath.normpath(port) != port:
         raise ValueError("USB serial device must be a path under /dev, such as /dev/ttyUSB0.")
     if config["protocol"] not in ("artnet", "sacn", "both"):
         raise ValueError("Protocol must be artnet, sacn, or both.")
@@ -171,6 +177,13 @@ def normalize_config(values):
 
 
 def available_serial_ports():
+    if os.name == "nt":
+        try:
+            from serial.tools import list_ports
+        except ImportError:
+            return []
+        return sorted(port.device for port in list_ports.comports())
+
     paths = set()
     for pattern in (
         "/dev/serial/by-id/*",
@@ -238,6 +251,7 @@ class BridgeManager:
                 "--sacn-universe", str(config["sacn_universe"]),
                 "--fps", str(config["fps"]),
             ]
+            process_options = {} if os.name == "nt" else {"start_new_session": True}
             try:
                 with self.log_path.open("ab") as log_file:
                     self._process = subprocess.Popen(
@@ -245,7 +259,7 @@ class BridgeManager:
                         stdin=subprocess.DEVNULL,
                         stdout=log_file,
                         stderr=subprocess.STDOUT,
-                        start_new_session=True,
+                        **process_options,
                     )
             except OSError as exc:
                 self._last_error = f"Could not start the receiver: {exc}"

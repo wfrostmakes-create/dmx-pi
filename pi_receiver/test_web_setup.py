@@ -1,6 +1,7 @@
 import json
 import tempfile
 import threading
+import os
 import unittest
 from pathlib import Path
 from unittest.mock import patch, Mock
@@ -10,24 +11,27 @@ from urllib.request import Request, urlopen
 from web_setup import BridgeManager, DEFAULT_CONFIG, SetupServer, normalize_config
 
 
+VALID_PORT = "COM8" if os.name == "nt" else "/dev/serial/by-id/usb-DMX"
+
+
 class WebSetupTests(unittest.TestCase):
     def test_config_validation_and_defaults(self):
         self.assertEqual(normalize_config({}), DEFAULT_CONFIG)
         config = normalize_config({
-            "port": "/dev/serial/by-id/usb-DMX",
+            "port": VALID_PORT,
             "protocol": "sacn",
             "sacn_universe": 42,
             "fps": 25,
         })
-        self.assertEqual(config["port"], "/dev/serial/by-id/usb-DMX")
+        self.assertEqual(config["port"], VALID_PORT)
         self.assertEqual(config["protocol"], "sacn")
         self.assertEqual(config["sacn_universe"], 42)
         self.assertEqual(config["fps"], 25)
 
     def test_config_validation_rejects_bad_device_and_ranges(self):
         for config in (
-            {"port": "/etc/passwd"},
-            {"port": "/dev/../etc/passwd"},
+            {"port": "not-a-device" if os.name == "nt" else "/etc/passwd"},
+            {"port": "not-a-device" if os.name == "nt" else "/dev/../etc/passwd"},
             {"protocol": "custom"},
             {"artnet_universe": 32768},
             {"sacn_universe": 0},
@@ -41,7 +45,8 @@ class WebSetupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             config_path = Path(directory) / "web-config.json"
             manager = BridgeManager(config_path=config_path)
-            config = {**DEFAULT_CONFIG, "port": "/dev/ttyUSB1", "protocol": "artnet"}
+            port = "COM7" if os.name == "nt" else "/dev/ttyUSB1"
+            config = {**DEFAULT_CONFIG, "port": port, "protocol": "artnet"}
             process = Mock()
             process.poll.return_value = None
             process.wait.side_effect = lambda timeout=None: setattr(process, "returncode", -15)
@@ -61,7 +66,7 @@ class WebSetupTests(unittest.TestCase):
             self.assertEqual(stopped["error"], "")
             process.terminate.assert_called_once()
             saved = json.loads(config_path.read_text(encoding="utf-8"))
-            self.assertEqual(saved["port"], "/dev/ttyUSB1")
+            self.assertEqual(saved["port"], port)
 
     def test_page_and_status_endpoint(self):
         with tempfile.TemporaryDirectory() as directory:
