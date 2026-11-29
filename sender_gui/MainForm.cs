@@ -14,6 +14,7 @@ internal sealed class MainForm : Form
     private readonly Button _start = new();
     private readonly Button _stop = new();
     private readonly List<(TrackBar Slider, NumericUpDown Value)> _channelControls = new();
+    private readonly Font _boldFont;
     private bool _updatingControls;
     private bool _closeStarted;
 
@@ -24,6 +25,7 @@ internal sealed class MainForm : Form
         Height = 820;
         MinimumSize = new Size(800, 600);
         StartPosition = FormStartPosition.CenterScreen;
+        _boldFont = new Font(Font, FontStyle.Bold);
         _control = new LocalControlServer(_engine);
         _engine.FrameUpdated += ApplyFrame;
         _engine.OutputFailed += ShowOutputFailure;
@@ -53,6 +55,7 @@ internal sealed class MainForm : Form
 
         Shown += StartControlServer;
         FormClosing += CloseAsync;
+        FormClosed += (_, _) => _boldFont.Dispose();
     }
 
     private Control CreateSettingsPanel()
@@ -112,16 +115,51 @@ internal sealed class MainForm : Form
             WrapContents = false
         };
 
+        var header = new Panel { Width = 965, Height = 32, Margin = new Padding(2) };
+        header.Controls.Add(new Label
+        {
+            Text = "CHANNEL",
+            Font = _boldFont,
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(2, 4),
+            Width = 68,
+            Height = 24
+        });
+        header.Controls.Add(new Label
+        {
+            Text = "DMX LEVEL",
+            Font = _boldFont,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Location = new Point(75, 4),
+            Width = 120,
+            Height = 24
+        });
+        header.Controls.Add(new Label
+        {
+            Text = "VALUE",
+            Font = _boldFont,
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(858, 4),
+            Width = 80,
+            Height = 24
+        });
+        rows.Controls.Add(header);
+
         for (var channel = 1; channel <= DmxEngine.SlotCount; channel++)
         {
             var channelNumber = channel;
             var row = new Panel { Width = 965, Height = 38, Margin = new Padding(2) };
             row.Controls.Add(new Label
             {
-                Text = $"Channel {channelNumber,3}",
-                TextAlign = ContentAlignment.MiddleLeft,
-                Location = new Point(2, 8),
-                Width = 90
+                Text = channelNumber.ToString("D3"),
+                TextAlign = ContentAlignment.MiddleCenter,
+                BackColor = SystemColors.Highlight,
+                ForeColor = SystemColors.HighlightText,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = _boldFont,
+                Location = new Point(2, 7),
+                Width = 68,
+                Height = 24
             });
             var slider = new TrackBar
             {
@@ -129,8 +167,8 @@ internal sealed class MainForm : Form
                 Maximum = 255,
                 TickFrequency = 32,
                 Value = 0,
-                Location = new Point(92, 0),
-                Width = 760,
+                Location = new Point(75, 0),
+                Width = 775,
                 Height = 36
             };
             var value = new NumericUpDown

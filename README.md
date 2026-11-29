@@ -48,6 +48,8 @@ If the repository is in a different location, change `C:\dmx-pi` to that folder.
 
 In PowerShell, use `Set-Location C:\dmx-pi` instead of the `cd /d` line.
 
+To build a single self-contained receiver executable that opens the setup page in your browser, install the .NET 8 SDK and run `dotnet publish windows_receiver_exe\DmxPiReceiver.csproj -c Release -o build\windows-receiver-exe` from the repository root. Start `build\windows-receiver-exe\DmxPiReceiver.exe`; this version does not require Python or pip. See [windows_receiver/README.md](./windows_receiver/README.md).
+
 ### Start the receiver from the command line
 
 Find the adapter's serial device (often `/dev/ttyUSB0` or `/dev/ttyACM0`) and start the bridge:
