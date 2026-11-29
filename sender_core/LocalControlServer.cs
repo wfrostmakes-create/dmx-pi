@@ -77,6 +77,18 @@ public sealed class LocalControlServer : IAsyncDisposable
                 PropertyNameCaseInsensitive = true
             }) ?? throw new ArgumentException("Request body must be a JSON object.");
 
+            if (string.Equals(request.Action, "get", StringComparison.OrdinalIgnoreCase))
+            {
+                if (request.Channel.HasValue || request.Value.HasValue || request.Channels is not null)
+                    throw new ArgumentException("A get request cannot include channel updates.");
+                var values = _engine.Snapshot().Select(value => (int)value).ToArray();
+                await writer.WriteLineAsync(JsonSerializer.Serialize(new { ok = true, channels = values }));
+                return;
+            }
+
+            if (request.Action is not null)
+                throw new ArgumentException("Supported action is get.");
+
             if (request.Channels is not null)
             {
                 if (request.Channel.HasValue || request.Value.HasValue)
@@ -110,5 +122,5 @@ public sealed class LocalControlServer : IAsyncDisposable
         return writer.WriteLineAsync(response);
     }
 
-    private sealed record ControlRequest(int? Channel, int? Value, Dictionary<int, int>? Channels);
+    private sealed record ControlRequest(int? Channel, int? Value, Dictionary<int, int>? Channels, string? Action);
 }

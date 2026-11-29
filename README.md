@@ -105,13 +105,17 @@ The graphical executable will be `build\gui\DmxSender.Gui.exe`. For Art-Net, ent
 Either Windows sender app exposes a localhost-only control socket on port 47652 while it is running. The Python client is in `python_client\dmx_control.py` and uses only the Python standard library:
 
 ```python
-from dmx_control import set_channel, set_channels
+from dmx_control import fade_channel, fade_channels, set_channel, set_channels
 
 set_channel(1, 255)             # channel 1 to full
 set_channels({2: 128, 3: 64})  # update several channels
+fade_channel(1, 0, duration=2)  # fade channel 1 to off over 2 seconds
+fade_channels({2: 255, 3: 0}, duration=3)
 ```
 
 Add `python_client` to your Python import path or run your script from that folder. The chosen sender app must be running; its own protocol/network settings determine where the updated DMX data is sent. The console and GUI apps use the same local port, so run one sender app at a time.
+
+For readback, fade options, and more examples, see [python_client/README.md](./python_client/README.md).
 
 ## Tests
 
@@ -120,4 +124,11 @@ Run the receiver's parser and frame tests with:
 ```text
 cd pi_receiver
 python3 -m unittest
+```
+
+Run the Python sender-client tests on Windows with:
+
+```text
+cd python_client
+py -3 -m unittest -v
 ```
