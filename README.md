@@ -1,3 +1,7 @@
+# simple pc start
+start recever
+start the senser
+"C:\dmx-pi\build\gui-fade\DmxSender.Gui.exe"
 # Raspberry Pi DMX bridge
 
 This project contains a Raspberry Pi receiver, a Windows console sender, a Windows graphical sender, and a Python client for changing channels in a running Windows sender. Both desktop apps can output Art-Net or sACN (E1.31); the receiver continuously sends the latest 512-channel frame to a USB serial adapter.
